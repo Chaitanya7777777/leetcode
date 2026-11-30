@@ -2,7 +2,7 @@ class Cashier {
 public:
 int cnt,nth;
 double d;
-map<int,int>price;
+unordered_map<int,int>price;
     Cashier(int n, int discount, vector<int>& products, vector<int>& prices) {
         nth=n;
         cnt=0;

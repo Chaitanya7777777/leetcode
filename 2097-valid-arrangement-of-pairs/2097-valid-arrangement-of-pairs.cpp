@@ -1,47 +1,49 @@
 class Solution {
 public:
     vector<vector<int>> validArrangement(vector<vector<int>>& pairs) {
-        unordered_map<int, deque<int>> adjacencyMatrix;
-        unordered_map<int, int> inDegree, outDegree;
+      unordered_map<int,vector<int>>adj;
 
-        for (const auto& pair : pairs) {
-            int start = pair[0], end = pair[1];
-            adjacencyMatrix[start].push_back(end);
-            outDegree[start]++;
-            inDegree[end]++;
+      unordered_map<int,int>indegree,outdegree;
+
+      for(int i =0;i<pairs.size();i++){
+        int u = pairs[i][0];
+        int v = pairs[i][1];
+
+        adj[u].push_back(v);
+        outdegree[u]++;
+        indegree[v]++;
+      }  
+      int start = pairs[0][0];
+      for(auto &it : adj){
+        int node = it.first;
+        if((outdegree[node] - indegree[node]) == 1){
+            start = node;
+            break;
         }
+      }
 
-        vector<int> result;
-
-        function<void(int)> visit = [&](int node) {
-            while (!adjacencyMatrix[node].empty()) {
-                int nextNode = adjacencyMatrix[node].front();
-                adjacencyMatrix[node].pop_front();
-                visit(nextNode);
-            }
-            result.push_back(node);
-        };
-
-        int startNode = -1;
-        for (const auto& entry : outDegree) {
-            int node = entry.first;
-            if (outDegree[node] == inDegree[node] + 1) {
-                startNode = node;
-                break;
-            }
+      stack<int>st;
+      vector<int>euler;
+      st.push(start);
+      while(!st.empty()){
+        int s = st.top();
+        if(!adj[s].empty()){
+            int a = adj[s].back();
+            adj[s].pop_back();
+            st.push(a);
         }
-
-        if (startNode == -1) {
-            startNode = pairs[0][0];
+        else{
+            euler.push_back(s);
+            st.pop();
         }
+      }
 
-        visit(startNode);
-        reverse(result.begin(), result.end());
-        vector<vector<int>> pairedResult;
-        for (int i = 1; i < result.size(); ++i) {
-            pairedResult.push_back({result[i - 1], result[i]});
-        }
+      reverse(euler.begin(),euler.end());
+      vector<vector<int>>ans;
 
-        return pairedResult;
+      for(int i =0;i<euler.size()-1;i++){
+        ans.push_back({euler[i],euler[i+1]});
+      }
+      return ans;
     }
 };
